@@ -1,0 +1,271 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user private profile and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email (PII)" },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL" },
+        "activeFamilyId": { "type": "string", "description": "Currently selected family ID" },
+        "preferredLanguage": { "type": "string", "enum": ["ar", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Family": {
+      "title": "Family",
+      "description": "Household group isolating all shared family financial data.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "currency": { "type": "string", "enum": ["IQD"] },
+        "memberUids": { "type": "array", "description": "Bounded list of authenticated member UIDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "inviteCode", "currency", "memberUids", "createdAt", "updatedAt"]
+    },
+    "FamilyInvite": {
+      "title": "FamilyInvite",
+      "description": "Lookup index keyed by uppercase invite code for joining a family.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "familyName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["familyId", "familyName", "ownerId", "inviteCode", "active", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Role and granular permissions for a user within a family.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "userId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "canManageExpenses": { "type": "boolean" },
+        "canManageBudgets": { "type": "boolean" },
+        "canManageShopping": { "type": "boolean" },
+        "canManageBills": { "type": "boolean" },
+        "canExportReports": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "userId", "ownerId", "memberUids", "displayName", "role",
+        "canManageExpenses", "canManageBudgets", "canManageShopping", "canManageBills", "canExportReports",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Household expense transaction in Iraqi Dinars (IQD).",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdByUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "amountIqd": { "type": "integer" },
+        "category": {
+          "type": "string",
+          "enum": ["FOOD", "GROCERIES", "ELECTRICITY", "WATER", "INTERNET", "TRANSPORT", "EDUCATION", "HEALTH", "MAINTENANCE", "OTHER"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["CASH", "CARD", "ZAIN_CASH", "QI_CARD", "BANK_TRANSFER"]
+        },
+        "expenseDateMillis": { "type": "integer" },
+        "monthKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "ownerId", "memberUids", "createdByUid", "createdByName",
+        "title", "description", "amountIqd", "category", "paymentMethod",
+        "expenseDateMillis", "monthKey", "createdAt", "updatedAt"
+      ]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Monthly household budget with total and per-category IQD limits.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "monthKey": { "type": "string" },
+        "totalLimitIqd": { "type": "integer" },
+        "categoryLimits": { "type": "object" },
+        "updatedByUid": { "type": "string" },
+        "updatedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "ownerId", "memberUids", "monthKey", "totalLimitIqd",
+        "categoryLimits", "updatedByUid", "updatedByName", "createdAt", "updatedAt"
+      ]
+    },
+    "ShoppingList": {
+      "title": "ShoppingList",
+      "description": "Shared family shopping list header.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "note": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "ownerId", "memberUids", "title", "note", "archived",
+        "createdByUid", "createdByName", "createdAt", "updatedAt"
+      ]
+    },
+    "ShoppingItem": {
+      "title": "ShoppingItem",
+      "description": "Item inside a shared family shopping list.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "listId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "quantityText": { "type": "string" },
+        "estimatedPriceIqd": { "type": "integer" },
+        "purchased": { "type": "boolean" },
+        "addedByUid": { "type": "string" },
+        "addedByName": { "type": "string" },
+        "completedByUid": { "type": "string" },
+        "completedByName": { "type": "string" },
+        "completedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "listId", "ownerId", "memberUids", "name", "quantityText",
+        "estimatedPriceIqd", "purchased", "addedByUid", "addedByName",
+        "completedByUid", "completedByName", "completedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Recurring or one-time household bill with due date and payment tracking.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "billType": {
+          "type": "string",
+          "enum": ["ELECTRICITY", "WATER", "INTERNET", "RENT", "SUBSCRIPTION", "CUSTOM"]
+        },
+        "amountIqd": { "type": "integer" },
+        "dueDateMillis": { "type": "integer" },
+        "paid": { "type": "boolean" },
+        "paidAtMillis": { "type": "integer" },
+        "paidByUid": { "type": "string" },
+        "paidByName": { "type": "string" },
+        "recurringMonthly": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "ownerId", "memberUids", "title", "billType", "amountIqd",
+        "dueDateMillis", "paid", "paidAtMillis", "paidByUid", "paidByName",
+        "recurringMonthly", "notes", "createdByUid", "createdByName", "createdAt", "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable family audit trail recording household financial actions.",
+      "type": "object",
+      "properties": {
+        "familyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actionType": { "type": "string" },
+        "targetTitle": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "familyId", "ownerId", "memberUids", "actorUid", "actorName",
+        "actionType", "targetTitle", "details", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profiles."
+    },
+    "/families/{familyId}": {
+      "schema": { "$ref": "#/entities/Family" },
+      "description": "Family household containers isolated by memberUids."
+    },
+    "/familyInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/FamilyInvite" },
+      "description": "Invite code lookup records for joining a family."
+    },
+    "/familyMembers/{memberDocId}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Family member roles and permissions keyed by {familyId}_{userId}."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Family expenses in IQD."
+    },
+    "/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "Monthly household budgets keyed by {familyId}_{monthKey}."
+    },
+    "/shoppingLists/{listId}": {
+      "schema": { "$ref": "#/entities/ShoppingList" },
+      "description": "Shared family shopping lists."
+    },
+    "/shoppingItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ShoppingItem" },
+      "description": "Items inside shared shopping lists."
+    },
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Household bills and payment statuses."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable family activity audit log."
+    }
+  }
+}
